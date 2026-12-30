@@ -1,0 +1,61 @@
+.control-monitor > header {
+  min-height: 46px;
+}
+.monitor-scene {
+  color: var(--soft);
+  font-size: .875rem;
+  font-weight: 500;
+  text-align: end;
+}
+.control-monitor .signal-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.preview-hint {
+  flex-basis: 100%;
+  color: var(--soft);
+}
+.mobile-desk-switch {
+  display: none;
+}
+@media (max-width: 700px) {
+  .mobile-desk-switch {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--edge);
+  }
+  .mobile-desk-switch span {
+    color: var(--soft);
+    font-size: .875rem;
+  }
+  .mobile-desk-switch select {
+    min-width: 0;
+    flex: 0 1 auto;
+    max-width: 70%;
+  }
+  .director-tabs:has(button:nth-child(2)) {
+    display: none;
+  }
+  .control-monitor .monitor-controls > label {
+    flex-basis: 100%;
+  }
+  .control-monitor .monitor-controls select {
+    width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .director .office-mast {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .director .office-mast .desk-brand {
+    min-width: 0;
+  }
+  .director .office-mast > .node-state {
+    margin: 0;
+  }
+}
+.plan-fields {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));margin-bottom:16px}
+.plan-fields label,.plan-fields select {min-width:0;width:100%}

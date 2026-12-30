@@ -1,0 +1,8 @@
+[Unit]
+Description=Check SSBS event services and record operational alerts
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ssbs-nyp
+ExecStart=/usr/bin/python3 infrastructure/postgres/check-operations.py

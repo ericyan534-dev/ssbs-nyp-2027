@@ -1,0 +1,52 @@
+{
+  "name": "Rehearsal reference plane",
+  "units": "metres",
+  "width": 320,
+  "height": 240,
+  "diagonal": 400,
+  "correct": {
+    "x": 0.25,
+    "y": 0.25
+  },
+  "scoreMaximum": 5000,
+  "fullCreditRadius": 5,
+  "decay": 3,
+  "examples": [
+    {
+      "x": 0.25,
+      "y": 0.25,
+      "distance": 0,
+      "score": 5000
+    },
+    {
+      "x": 0.265625,
+      "y": 0.25,
+      "distance": 5,
+      "score": 5000
+    },
+    {
+      "x": 0.296875,
+      "y": 0.25,
+      "distance": 15,
+      "score": 4639
+    },
+    {
+      "x": 0.40625,
+      "y": 0.25,
+      "distance": 50,
+      "score": 3568
+    },
+    {
+      "x": 0.5625,
+      "y": 0.25,
+      "distance": 100,
+      "score": 2452
+    },
+    {
+      "x": 0.875,
+      "y": 0.25,
+      "distance": 200,
+      "score": 1158
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:17.6-bookworm
+    environment:
+      POSTGRES_DB: nyp
+      POSTGRES_USER: nyp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a random PostgreSQL password}
+    volumes:
+      - central-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nyp -d nyp"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  migrate:
+    build: .
+    env_file: .env
+    command:
+      [
+        "infrastructure/production/node_modules/.bin/prisma",
+        "migrate",
+        "deploy",
+        "--schema",
+        "infrastructure/production/prisma/schema.prisma",
+      ]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  redis:
+    image: redis:7.4.2-alpine
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
+    volumes: ["queue-db:/data"]
+    restart: unless-stopped
+  api:
+    build: .
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+    volumes:
+      - ./.runtime-secrets:/run/secrets:ro
+      - media:/app/.data/media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  worker:
+    build: .
+    command: ["node", "--experimental-strip-types", "apps/worker/start.ts"]
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+    restart: unless-stopped
+  caddy:
+    image: caddy:2.10.2-alpine
+    environment:
+      EDGE_UPSTREAM: ${EDGE_UPSTREAM:-127.0.0.1:3001}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./infrastructure/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on: [api]
+    restart: unless-stopped
+volumes:
+  central-db:
+  certificates:
+  queue-db:
+  media:

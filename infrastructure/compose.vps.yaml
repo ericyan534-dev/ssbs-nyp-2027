@@ -1,0 +1,35 @@
+name: ssbs-nyp
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "15m"
+    max-file: "4"
+services:
+  postgres:
+    logging: *logs
+    image: ssbs-nyp-postgres:17-archive
+    pull_policy: never
+    volumes:
+      - /etc/ssbs-nyp/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - /var/lib/ssbs-archive:/var/lib/pgbackrest
+    command: ["postgres","-c","archive_mode=on","-c","archive_timeout=300","-c","archive_command=pgbackrest --stanza=nyp archive-push %p"]
+  api:
+    logging: *logs
+    image: ssbs-nyp:release
+    pull_policy: never
+  worker:
+    logging: *logs
+    image: ssbs-nyp:release
+    pull_policy: never
+    env_file: !override [database.env, worker.env]
+  redis:
+    logging: *logs
+  migrate:
+    env_file: !override [database.env]
+    logging: *logs
+    image: ssbs-nyp:release
+    pull_policy: never
+  caddy:
+    logging: *logs
+    volumes:
+      - /var/lib/nyp-relay/sockets:/run/venue-relay:ro

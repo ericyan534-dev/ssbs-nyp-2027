@@ -1,0 +1,22 @@
+export const stages = [
+ {images:[7,8],
+  title:["The Listening Room", "试听室"],
+  phoneDescription:["The opening shortlist pairs this speaker with a Polaroid instant camera and a LEGO street scene.", "这款音箱与 Polaroid 拍立得、乐高街景套装一同入围首轮候选。"],
+  description:["The Marshall Acton III speaker opens the shortlist alongside a Polaroid instant camera and a LEGO street you can build brick by brick.", "第一阶段的候选奖品里，有 Marshall Acton III 音箱、Polaroid 拍立得，也有可以一块块拼起来的乐高街景。"],
+  names:[['LEGO street scenes','CHERRY mechanical keyboard','Marshall Acton III speaker','Polaroid instant camera','Handmade art kaleidoscope'],['乐高街景系列','CHERRY 机械键盘','Marshall Acton III 音箱','Polaroid 拍立得','手工艺术万花筒']], short:['LEGO & Marshall','乐高与 Marshall'], art:['LEGO street scene','Marshall Acton III'], zhArt:['乐高街景','Marshall Acton III']},
+ {images:[5,6],
+  title:["The Arcade", "游戏厅"],
+  phoneDescription:["This VR headset shares the gaming shortlist with a LEGO Technic sports car and a 34-inch Alienware monitor.", "本轮游戏主题候选还有乐高 Technic 跑车和 34 英寸外星人曲面显示器。"],
+  description:["Step into a game with the PICO 4 VR headset, or build a LEGO Technic sports car. A 34-inch Alienware curved monitor rounds out this shortlist.", "戴上 PICO 4 走进虚拟世界，或是亲手拼一辆乐高 Technic 跑车。这一阶段的候选奖品还有一台 34 英寸外星人曲面显示器。"],
+  names:[['LEGO Technic sports car','PICO 4 VR headset','Alienware 34-inch curved gaming monitor'],['乐高 Technic 跑车','PICO 4 VR 头显','外星人 34 英寸曲面电竞显示器']], short:['Technic & virtual reality','Technic 跑车与 VR'],art:['LEGO Technic sports car','PICO 4'],zhArt:['乐高 Technic 跑车','PICO 4']},
+ {images:[3,4],
+  title:["The Flight Deck", "飞行甲板"],
+  phoneDescription:["A camera drone, Sony noise-cancelling headphones and a Nu Gundam model are among this stage’s candidates.", "本轮候选包括这款航拍无人机、索尼降噪耳机和牛高达模型。"],
+  description:["The DJI Mini 4 Pro brings aerial photography to the third stage. Back on the ground, the shortlist includes Sony noise-cancelling headphones and a Nu Gundam model.", "第三阶段把镜头带上天空，候选奖品有大疆 Mini 4 Pro 航拍无人机。喜欢听歌或拼模型的同学，还可以留意索尼降噪耳机和牛高达模型。"],
+  names:[['Sony flagship noise-cancelling headphones','PGU Nu Gundam model','DJI Mini 4 Pro','CREED fragrance','Textbook prizes'],['索尼旗舰降噪耳机','PGU 牛高达模型','大疆 Mini 4 Pro','CREED 香水','教材类奖品']], short:['Sony & DJI','索尼与大疆'],art:['Sony WH-1000XM6','DJI Mini 4 Pro'],zhArt:['索尼 WH-1000XM6','大疆 Mini 4 Pro']},
+ {images:[1,2],
+  title:["The Grand Finale", "压轴大奖"],
+  phoneDescription:["An iPad, iPhone or laptop could be the ¥5,000-plus grand prize. The MacBook shown is a reference model.", "压轴大奖价值 5,000 元以上，候选包括 iPad、iPhone 和笔记本电脑。图中机型仅供参考。"],
+  description:["An iPad, an iPhone and a laptop are in the running for the ¥5,000-plus grand prize. The MacBook Air pictured is one example.", "最终阶段将揭晓价值 5,000 元以上的压轴大奖。候选包括 iPad、iPhone 和笔记本电脑，图中的 MacBook Air 是其中一款参考机型。"],
+  names:[['iPad','Laptop','iPhone'],['iPad','笔记本电脑','iPhone']],short:['The ¥5,000+ grand prize','价值 5,000 元以上的大奖'],art:['MacBook Air','iPad Air'],zhArt:['MacBook Air','iPad Air']}
+];

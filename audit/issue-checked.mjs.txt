@@ -1,0 +1,73 @@
+import {chain, permutation,verifyProof} from './packages/lottery-verifier/index.ts';
+import {database,one,rows,audit,mail} from './apps/api/db.ts';
+import {createHash,randomBytes} from 'node:crypto';
+import assert from 'node:assert/strict';
+const archived={"version":2,"chain":"52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971","eligibility":"All valid issued entry numbers at freeze participate on equal terms, including entries issued without a payment. Refunded entries are excluded.","duplicatePolicy":"One prize per buyer account across all Special and Grand Awards. All eligible tickets enter the shuffle. After a win, skip that buyer’s remaining tickets.","phase":"FROZEN","digest":"443bbc94fd16bfe847dd2c57258a03eed05150ba7910cf2f2daf196ad7152fbf","total":2132,"round":35239085,"roundAt":1798520619000,"slots":[{"id":"nyp27-mclaren","seq":1,"mode":"LIVE","tier":"SPECIAL","title":"LEGO Speed Champions McLaren W1"},{"id":"nyp27-gundam","seq":2,"mode":"LIVE","tier":"SPECIAL","title":"MG Hi-ν Gundam model"},{"id":"nyp27-charmera","seq":3,"mode":"LIVE","tier":"SPECIAL","title":"Kodak Charmera mini camera"},{"id":"nyp27-lamy","seq":4,"mode":"LIVE","tier":"SPECIAL","title":"LAMY fountain pen gift set"},{"id":"nyp27-cherry","seq":5,"mode":"LIVE","tier":"SPECIAL","title":"CHERRY mechanical keyboard"},{"id":"nyp27-mx-master","seq":6,"mode":"LIVE","tier":"SPECIAL","title":"Logitech MX Master 3S wireless mouse"},{"id":"nyp27-polaroid","seq":7,"mode":"LIVE","tier":"THIRD","title":"Polaroid Now+ Gen 3"},{"id":"nyp27-quest-3s","seq":8,"mode":"LIVE","tier":"SECOND","title":"Meta Quest 3S"},{"id":"nyp27-sony-headphones","seq":9,"mode":"LIVE","tier":"FIRST","title":"Sony WH-1000XM6"},{"id":"nyp27-ipad-air","seq":10,"mode":"LIVE","tier":"TOP","title":"iPad Air"}]};
+const db=await database(process.env.DATABASE_URL);
+try{await db.transaction(async tx=>{
+await tx.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+const e=await one(tx,'SELECT phase,draw,policy FROM event FOR UPDATE');
+const winners=await rows(tx,"SELECT id,lpad(winner::text,8,'0') AS number FROM slots WHERE revealed IS NOT NULL ORDER BY seq");
+assert.equal(winners.length,10);
+const proof={...e.draw,chain,slots:e.policy,winners};
+assert(verifyProof(proof,archived));
+const {entries,nonce,round,beacon,buyerHashes}=proof;
+const ordered=permutation(entries,nonce,round,beacon.randomness,buyerHashes);
+const eligible=await rows(tx,"SELECT lpad(id::text,8,'0') AS n, user_id FROM entries WHERE eligible ORDER BY id");
+const owner=new Map(eligible.map(t=>[t.n,t.user_id]));
+assert(ordered.length===2132&&owner.size===ordered.length&&ordered.every(n=>owner.has(n)));
+const seen=new Set(),big=new Set();
+for(const n of ordered){
+ if(seen.has(owner.get(n)))continue;
+ seen.add(owner.get(n));big.add(n);
+ assert(winners[big.size-1].number===n);
+ if(big.size===10)break;
+}
+console.log('Verified all 10 assignments, same frozen manifest, signed round',round,'eligible',ordered.length,'excluded big tickets',big.size);
+const selected=ordered.filter(n=>!big.has(n)).slice(0,350);
+assert(new Set(selected).size===350 && !selected.some(n=>big.has(n)));
+const picks=selected.map((number,i)=>({number,group:i<200?200:i<300?100:50}));
+const digest=createHash('sha256').update(JSON.stringify(picks)).digest('hex');
+console.log('Selected 200 + 100 + 50, distinct buyers',new Set(selected.map(n=>owner.get(n))).size,'result hash',digest);
+if(process.env.EXPORT_NUMBERS==='yes')console.log(JSON.stringify(picks));
+assert.equal(digest,'70e095bf54b073dee3d05c8f832511cde13bebfb3adb82816b076d576684fe52');
+assert.equal(e.phase,"DRAWN");
+assert.equal((await one(tx,"SELECT count(*)::int n FROM small_awards")).n,0);
+const records=await rows(tx,`SELECT e.id,e.user_id,o.profile->>'email' AS email FROM entries e JOIN orders o ON o.id=e.order_id AND o.user_id=e.user_id WHERE e.eligible AND e.id=ANY($1::int[])`,[selected.map(Number)]);
+assert.equal(records.length,350);
+const recipients=new Map();
+const now=Date.now();
+const arr=picks.map(({number,group},i)=>{
+ const {user_id,email}=records.find(r=>Number(r.id)===Number(number));
+ assert(email);
+ if(!recipients.has(user_id))recipients.set(user_id,{email,list:[]});
+ const account=recipients.get(user_id);
+ assert(account.email.toLowerCase()===email.toLowerCase());
+ account.list.push(number+'  ·  '+group+' 组 / Group '+group);
+ return {id:'small-'+number,seq:i+11,title:'特别奖 · Special Award ('+group+')',winner:Number(number),key:'small-'+randomBytes(32).toString('hex')};
+});
+await tx.query(`INSERT INTO small_awards(id,seq,title,winner,claim_key,draw_digest,revealed)
+ SELECT id,seq,title,winner,key,$2,$3 FROM jsonb_to_recordset($1) AS a(id text,seq int,title text,winner int,key text)`,[JSON.stringify(arr),proof.digest,now]);
+assert.equal(recipients.size,125);
+for(const [id,{email,list}] of recipients){
+ const receipt=await mail(tx,"small-awards:"+proof.digest+":"+id,email,
+ "SSBS 2027 · 特别奖中奖通知 / Special Award",
+ ["恭喜中奖！以下是你的特别奖中奖号码。请登录原购票账户查看领取凭证。","You won a Special Award! Sign in to the account you used to get your tickets to see your collection codes.","",...list,"","我的奖品 / My prizes","https://ssbs.app/claims","","复现抽奖 / Reproduce the draw with Python 3","https://ssbs.app/api/v1/draw/small-awards?code=python"].join("\n"),
+ {owner:id,kind:"small-award"});
+ assert.equal(receipt.rows.length,1);
+}
+const check=await one(tx,`SELECT count(*)::int n,count(distinct winner)::int tickets,count(distinct e.user_id)::int buyers,count(distinct m.id)::int jobs,count(distinct m.id) FILTER(WHERE m.stopped_at IS NOT NULL)::int blocked FROM small_awards s JOIN entries e ON e.id=s.winner AND e.eligible JOIN outbox m ON m.owner_id=e.user_id AND m.template_kind='small-award' WHERE strpos(m.body,lpad(s.winner::text,8,'0'))>0`);
+console.log(check);
+assert.deepEqual(check,{n:350,tickets:350,buyers:125,jobs:125,blocked:0});
+assert.equal((await one(tx,"SELECT count(*)::int n FROM award_register")).n,360);
+const {smallAwards}=await import("./apps/api/small-awards.ts");
+let route;
+smallAwards({get:(path,fn)=>{route=fn}},tx);
+const reply={type(){return this},header(){return this},send(code){return code}};
+const script=await route({query:{code:"python"}},reply);
+assert(!script.includes("__REPLAY_DATA__")&&!script.includes("buyerHashes")&&!script.includes("user_id")&&!script.includes("claim_key"));
+if(process.env.TEST_CODE==="yes")console.log("BEGIN_PYTHON\n"+script+"END_PYTHON");
+await audit(tx,"operations:owner-authorized","event.small_awards",{digest:proof.digest,round,resultHash:digest,groups:[200,100,50],skip:"10 original winning tickets only",accounts:125});
+await tx.query("SELECT pg_notify('nyp_receipt_ready','')");
+if(process.env.ISSUE!=="yes")throw Error("DRY_RUN_ROLLBACK");
+})}catch(err){if(err.message!=="DRY_RUN_ROLLBACK")throw err;console.log("Rollback verified")}finally{await db.close()}

@@ -1,0 +1,33 @@
+.show-screen .auditorium {
+ position:absolute;inset:0; background:#faf7ee; color:#202824;
+ padding:3.2cqw 6cqw 2cqw; display:grid; grid-template-rows:auto auto 1fr auto;
+ --a:#145579;--b:#ae1651; font:500 1.65cqw/1.2 system-ui,sans-serif;
+}
+.auditorium header {display:flex;align-items:center;justify-content:space-between;color:#60523c}
+.auditorium .scene-clock {color:#233329;font:600 2.3cqw/1 system-ui}
+.auditorium h1 {text-align:left; font:400 3.85cqw/1.13 "NYP Gloock",var(--song); margin:3cqw 0 1.5cqw;text-wrap:balance;overflow-wrap:anywhere}
+.auditorium h1.extended {font-size:2.65cqw}
+.auditorium .tally-art {display:flex; align-items:center; justify-content:center;min-height:0;gap:6cqw}
+.auditorium .split-ring {height:90%;max-width:36%;aspect-ratio:1;display:grid;align-items:center}
+.auditorium svg {width:100%;height:100%;min-height:0}
+.split-ring circle {fill:none;stroke-width:20;transition:stroke-dasharray .65s ease}
+.auditorium .answer-pair {width:48%;display:grid;gap:2.7cqw}
+.auditorium .answer-side {--tint:var(--a);display:grid;gap:.35cqw}
+.auditorium .answer-side + .answer-side {--tint:var(--b)}
+.auditorium .choice-label,.auditorium .choice-stat {display:flex;align-items:center;gap:1cqw}
+.auditorium .choice-label span {display:grid;place-items:center;background:var(--tint);color:white;font:600 1.75cqw/1 system-ui;width:3cqw;height:3cqw;flex:none}
+.auditorium .choice-label strong {font:500 2.35cqw/1.2 system-ui;overflow-wrap:anywhere;text-align:left}
+.auditorium .choice-stat {margin-left:4cqw}
+.auditorium .choice-stat b {font:600 3.4cqw/1.18 system-ui;color:var(--tint)}
+.auditorium .choice-stat small {font-size:1.65cqw}
+.auditorium footer {text-align:center;min-height:1.3em;color:#66563c}
+.auditorium:is(.vote-dots,.vote-columns) .answer-pair {grid-template-columns:1fr 1fr;width:84%;height:94%;gap:4cqw}
+.auditorium:is(.vote-dots,.vote-columns) .answer-side {grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
+.auditorium:is(.vote-dots,.vote-columns) :is(.choice-label,.choice-stat){justify-content:center;margin:0}
+.auditorium.vote-columns {--a:#076c80;--b:#b44417}
+.pillar {display:flex;align-items:end;border-bottom:2px solid var(--tint);margin-bottom:1cqw}
+.pillar i {display:block;width:100%;background:var(--tint);transition:height .6s ease}
+.auditorium.vote-dots {--a:#94620d;--b:#165578}
+.auditorium.vote-dots svg {color:var(--tint)}
+@media(prefers-reduced-motion:reduce){.split-ring circle,.pillar i{transition:none}}
+.auditorium .choice-stat small {color:#453f33}

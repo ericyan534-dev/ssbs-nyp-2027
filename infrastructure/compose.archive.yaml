@@ -1,0 +1,17 @@
+# Apply alongside compose.yaml before initializing the production database.
+services:
+  postgres:
+    image: ssbs-nyp-postgres:17-archive
+    build:
+      context: .
+      dockerfile: infrastructure/postgres/Dockerfile
+    volumes:
+      - ./.runtime-secrets/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_timeout=300
+      - -c
+      - archive_command=pgbackrest --stanza=nyp archive-push %p

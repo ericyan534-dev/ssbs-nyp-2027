@@ -1,0 +1,15 @@
+dialog.grant-offer{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(880px,90vw);max-width:94vw;max-height:90dvh;overflow:auto;border:0;border-radius:0;padding:0;color:#24281f;background:#f7ecd6;box-shadow:0 18px 52px #10160f50;color-scheme:light}
+.grant-offer::backdrop{background:#141910d9}.grant-admission{display:grid;grid-template-columns:39% minmax(0,1fr);min-height:435px}
+.grant-print{width:100%;height:100%;min-height:0;object-fit:cover;object-position:49% center}
+.grant-invite{display:flex;flex-direction:column;position:relative;padding:clamp(22px,3.5vw,46px)}
+.grant-edition{display:flex;align-items:center;gap:12px;color:#5d523a;font:500 14px/1.4 Georgia,"Songti SC",serif}.grant-edition img{width:32px;height:32px}
+.grant-offer .grant-invite h2{margin:30px 0 14px;color:#24281f;font:400 clamp(42px,5vw,70px)/1.02 var(--display);letter-spacing:-.034em;text-wrap:balance}
+.grant-invite p{margin:0;max-width:34ch;color:#4d493e;font-size:16px;line-height:1.5}
+.grant-ranges{margin:25px 0 22px;padding-top:14px;border-top:1px solid #b4a487;max-height:25vh;overflow:auto;font:500 clamp(15px,2.1vw,21px)/1.5 ui-monospace,monospace}
+.grant-controls{display:flex;align-items:center;gap:17px;margin-top:auto}.grant-offer button{min-height:44px;border:0;border-radius:0;cursor:pointer}
+.house .grant-offer .grant-view{background:#253f32;color:#fff4da;padding:10px 20px;font-size:16px;font-weight:650}.house .grant-offer .grant-view:hover{background:#365140}
+.house .grant-offer .grant-later,.house .grant-offer .grant-close{background:transparent;color:#514631;padding:0 4px}
+.grant-later,.house .grant-replay{text-decoration:underline;text-underline-offset:4px}.house .grant-replay{min-height:44px;background:none;border:0;color:inherit}
+.house .grant-offer .grant-close{position:absolute;right:6px;top:6px;width:44px;font-size:24px}.grant-offer :focus-visible{outline:3px solid #aa6822;outline-offset:3px}
+.grant-sky{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none}
+@media(max-width:650px){.grant-admission{display:block;min-height:0}.grant-print{display:block;height:clamp(92px,23vh,170px);object-position:center 65%}.grant-invite{padding:20px 22px}.grant-edition img{width:25px;height:25px}.grant-offer .grant-invite h2{font-size:clamp(36px,9vw,52px);margin:16px 0 8px}.grant-ranges{margin:14px 0}.grant-controls{gap:9px}}

@@ -1,0 +1,19 @@
+.ticket-eligibility {
+  margin-block: .75rem;
+  font-size: .95rem;
+  line-height: 1.5;
+}
+.ticket-eligibility .eligibility-label {
+  display: inline-block;
+  margin-inline-end: .6em;
+  border: 1px solid currentColor;
+  border-radius: .2em;
+  padding: .05em .5em;
+  font: inherit;
+  font-weight: 700;
+}
+.ticket-eligibility p.digits {
+  margin: .35em 0 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}

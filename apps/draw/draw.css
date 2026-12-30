@@ -1,0 +1,110 @@
+@font-face{font-family:"NYP Gloock";src:url(/fonts/gloock.woff2) format("woff2");font-display:swap}
+.theatre{background:#100e0e;min-height:100svh;display:grid;place-items:center;align-content:center;font:500 16px/1.2 system-ui;--headline:"NYP Gloock",var(--song,serif);--foil:#f2d197}
+.screen-stock{width:min(100vw,calc((100dvh - 72px)*16 / 9));aspect-ratio:16/9;position:relative;overflow:hidden;container-type:size;isolation:isolate;background:radial-gradient(ellipse at 45% 30%,#203f34 0%,#0d2a24 55%,#061915);color:#fff3d5}
+.screen-stock[data-cue="interlude"],.screen-stock:has(.solo):not([data-cue="SPECIAL"]){background:radial-gradient(ellipse at 27% 48%,#672f35,#391820 62%,#200f13)}
+.fanlight{position:absolute;inset:0;width:100%;height:100%;z-index:-1;color:var(--foil)}
+.festival-line{position:absolute;left:0;width:100%;text-align:center;font-weight:600;line-height:1.3;color:var(--foil)}
+.festival-line{top:7%;font-size:1.35cqw;letter-spacing:.19em}
+.screen-stock :is(h1,h2,p){margin:0;line-height:1.12;font-family:var(--headline);font-weight:400;color:inherit}
+.overture{display:flex;flex-direction:column;position:absolute;align-items:center;inset:20% 0 16%;justify-content:center}
+.overture h1{font-size:7.8cqw;letter-spacing:-.025em;text-align:center}
+.overture p{font:400 2.25cqw/1.5 system-ui;color:var(--foil);margin-top:2.3cqw}
+.sun{height:11cqw;width:30cqw;position:relative;overflow:hidden;margin-bottom:2cqw;mask-image:radial-gradient(ellipse at 50% 100%,transparent 0 22%,black 22% 54%,transparent 54% 58%,black 58% 69%,transparent 69%)}
+.sun i{height:11cqw;width:.25cqw;background:var(--foil);bottom:0;left:50%;position:absolute;transform-origin:50% 100%}
+.tribute{position:absolute;inset:15% 9% 13%}
+.tribute{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:5.2cqw}
+.alcove{width:100%;height:94%;border-radius:50% 50% 0 0 / 44% 44% 0 0;position:relative;isolation:isolate;background:#fff9ea;outline:.15cqw solid var(--foil);outline-offset:.64cqw;overflow:hidden}
+.alcove img{position:absolute;inset:15% 8% 4%;width:84%;height:81%;object-fit:contain;mix-blend-mode:multiply}
+.inscription{min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.inscription h1{font-size:3.6cqw;color:var(--foil)}
+.inscription h2{font:500 2cqw/1.28 system-ui;margin-top:.65cqw;text-wrap:balance}
+.honoree{border-top:1px solid #eed09372;margin-top:2.6cqw;padding-top:2.8cqw;display:grid;align-items:start;gap:2.25cqw;min-width:0}
+.identity{display:flex;gap:.7cqw;flex-direction:column;min-width:0}
+.identity strong{font:400 5cqw/1.12 var(--headline);overflow-wrap:anywhere}
+.identity span{font:500 2.45cqw/1.2 system-ui;color:var(--foil);overflow-wrap:anywhere}
+.reel{display:flex;font:500 3.35cqw/1 ui-monospace,Menlo,monospace;gap:.12em;font-variant-numeric:tabular-nums}
+.reel span{height:1.05em;overflow:hidden}
+.reel i{display:grid;font-style:normal}
+.reel b{display:block;height:1.05em;font-weight:inherit;text-align:center}
+.reel b:not(:last-child){color:var(--foil);opacity:.64;position:absolute;visibility:hidden}
+.transport{max-width:100%;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:72px;background:#100e0ef5;padding:8px 10px;font-size:14px}
+.transport select{max-width:min(30vw,290px)}
+.transport button,.transport select,.transport a{border:1px solid #574e3f;padding:10px 16px;color:#f4e6cc;background:transparent;min-height:44px;display:flex;align-items:center;text-decoration:none}
+.transport a{border:none;color:#e4c88f}
+.transport button:hover:not(:disabled),.transport a:hover{background:#30291e;color:white}
+.transport .roll-button{min-width:88px;justify-content:center;background:var(--foil);color:#152720}
+.theatre:fullscreen .screen-stock{width:min(100vw,177.778dvh)}
+.theatre:fullscreen .transport{position:absolute;inset:auto 0 0;opacity:0;transition:opacity .2s}
+.theatre:fullscreen .transport:is(:hover,:focus-within){opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .glint{animation:gold-glint 3s ease-in-out infinite both}
+ .sun{animation:unfold 1.1s cubic-bezier(.15,.7,.2,1) both;transform-origin:50% 100%}
+ .overture h1,.overture p{animation:uncover .58s cubic-bezier(.22,.68,.2,1) both}
+ .alcove{animation:arch-open .95s cubic-bezier(.22,.75,.2,1) both}
+ .inscription h1,.inscription h2{animation:uncover .7s .12s both}
+ .identity{animation:uncover .74s calc(1.58s + var(--index)*.37s) both}
+ .reel b:not(:last-child){visibility:visible;position:static}
+ .reel i{animation:turn 1.45s calc(.2s + var(--digit)*.084s + var(--index)*.37s) cubic-bezier(.32,.01,.22,1.06) both}
+}
+@keyframes turn{0%{transform:translateY(0)}100%{transform:translateY(-5.25em)}}
+@keyframes uncover{from{clip-path:inset(0 0 100%);transform:translateY(.38em);opacity:.3}to{clip-path:inset(-12%);transform:none;opacity:1}}
+@keyframes arch-open{from{clip-path:inset(0 49.95% 0 49.95%)}to{clip-path:inset(-5%)}}
+@keyframes unfold{from{transform:scale(.4);opacity:.1}}
+@keyframes gold-glint{0%,100%{opacity:.18}55%{opacity:1}}
+@media(max-width:700px){.transport{gap:5px}.transport select{max-width:55vw}.transport button,.transport a{padding:7px 11px}}
+
+.transport .playback{display:flex;gap:4px}
+.transport .round-id{color:var(--foil);font-size:13px;font-variant-numeric:tabular-nums;padding:0 6px}
+.transport .roll-button{min-width:136px;font-size:16px;font-weight:650}
+.transport .roll-button:not(:disabled):hover{background:#ffe3af;color:#061915}
+.transport .roll-button:disabled{opacity:1}
+.transport select{width:auto;max-width:clamp(170px,22vw,310px)}
+.draw-countdown h1{font-size:6cqw}
+.draw-countdown .seconds{font-size:18cqw;font-variant-numeric:tabular-nums}
+@media(max-width:1170px){.transport .round-id{display:none}.transport{gap:6px}.transport button,.transport a{padding-inline:10px}}
+@media(max-width:900px){.theatre:not(:fullscreen) .screen-stock{width:min(100vw,calc((100dvh - 122px)*16 / 9))}}
+.draw-countdown h1{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .draw-countdown .seconds{animation:draw-tick .2s ease-out}
+}
+@keyframes draw-tick{from{transform:scale(.93);opacity:.75}}
+.screen-stock[data-cue="interlude"] .sun{height:14cqw;margin-bottom:1.4cqw}
+.screen-stock[data-cue="interlude"] .sun i{height:14cqw}
+.screen-stock[data-cue="interlude"] h1{font-size:9cqw}
+.screen-stock[data-cue="interlude"] p{font-size:1.85cqw;letter-spacing:.045em}
+.theatre .reel{flex-wrap:nowrap}
+
+.theatre.official-projector{background:#080908;min-height:100dvh;outline:none}
+.theatre.official-projector .screen-stock{width:min(100vw,177.7777dvh)}
+.theatre.official-projector:fullscreen{cursor:none}
+.official-projector .projector-message{position:fixed;bottom:5vh;padding:.7em 1.4em;background:#100e0e;color:#ffdfab;font:500 clamp(16px,1.55vw,32px)/1.4 system-ui;text-align:center;max-width:90vw}
+.official-projector .draw-start{position:fixed;bottom:5.4dvh;display:grid;justify-items:center;gap:.6em;color:#fff0d0;font:500 clamp(14px,1.3vw,22px)/1.4 system-ui;text-align:center;cursor:auto}
+.official-projector .draw-start button{cursor:pointer;padding:.8em 1.6em;font:650 1.24em/1.25 system-ui;background:#f6d597;color:#102e25;border:0;border-radius:4px}
+.official-projector .draw-start button:focus-visible{outline:3px solid white;outline-offset:4px}
+.official-projector:has(.draw-start){cursor:auto}
+.draw-doors{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px);width:100%;margin:0 0 24px}
+.draw-doors .draw-door{--door-color:#10382f;isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:center;overflow:hidden;white-space:normal;padding:clamp(20px,2.6vw,36px);border:1px solid #bca377;border-radius:2px;background:var(--door-color);color:#fff0d4;height:auto;box-shadow:none;cursor:pointer;text-transform:none;letter-spacing:0}
+.draw-doors .draw-door.grand{--door-color:#501e29}
+.draw-doors .draw-door svg{position:absolute;width:49%;right:-7%;bottom:-20%;color:#eec581;opacity:.32;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 70%)}
+.draw-doors .draw-door:disabled{opacity:1;cursor:default;color:#eadac0;border-color:#877962}
+.draw-doors .draw-door:disabled svg{opacity:.16}
+.draw-doors .draw-door:not(:disabled):hover{background:color-mix(in srgb,var(--door-color),white 7%);border-color:#ffe0a3}
+.draw-doors .draw-door:focus-visible{outline:3px solid #ffe0a3;outline-offset:4px}
+.draw-door .door-title{font:400 clamp(26px,2.5vw,40px)/1.15 "NYP Gloock",Songti SC,serif;text-wrap:balance}
+.draw-door .door-caption,.draw-door .door-state{font:500 clamp(14px,1.15vw,18px)/1.45 system-ui;color:#eed5a9;margin-top:.6em}
+.draw-door .door-state{margin-top:1.8em;font-weight:650}
+.draw-door:enabled .door-state{background:#f2d399;color:#162b25;padding:.55em 1em;border-radius:2px}
+.draw-lobby{width:min(1150px,90vw);margin:auto;color:#f8efd7;cursor:auto}
+.draw-lobby header{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 28px;gap:16px;flex-wrap:wrap}
+.draw-lobby h1{font:400 clamp(38px,4.6vw,68px)/1.1 "NYP Gloock",serif;margin:0}
+.draw-lobby p{font:500 clamp(15px,1.4vw,20px)/1.4 system-ui;color:#edcd98;margin:0}
+.draw-lobby footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.draw-lobby footer button,.draw-lobby footer a{color:#f3d59c;text-decoration:underline;text-underline-offset:.28em;border:0;background:none;padding:12px 0;font:500 16px system-ui;cursor:pointer}
+.theatre:has(.draw-lobby){cursor:auto}
+@media(max-width:760px){.draw-doors{grid-template-columns:1fr}.draw-lobby{padding:28px 0}.draw-door .door-state{margin-top:1.2em}}
+.official-projector .stage-transport{position:fixed;top:0;bottom:auto;left:0;right:0;opacity:0;min-height:52px;cursor:auto}
+.official-projector .stage-transport:is(:hover,:focus-within){opacity:1}
+.official-projector .stage-transport button{cursor:pointer}
+@media(hover:none){.official-projector .stage-transport{opacity:1}}
+:is(.show-desk,.draw-lobby) .draw-doors button.draw-door{justify-content:flex-start;background:var(--door-color);color:#fff1d9}
+:is(.show-desk,.draw-lobby) .draw-doors button.draw-door:enabled:hover{background:color-mix(in srgb,var(--door-color),white 7%);color:#fff8e6}

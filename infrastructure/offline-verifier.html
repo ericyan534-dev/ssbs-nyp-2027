@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>离线开奖验证 · SSBS 2027</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#121311;color:#eeeadd;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+    main{width:min(100% - 36px,42rem);margin:clamp(1rem,5vh,4rem) auto 4rem}
+    header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px double #76664b;padding-bottom:.6rem}
+    header span{font:600 .88rem Georgia,serif;color:#e1c993;letter-spacing:.12em}
+    button,a{font:inherit;cursor:pointer}
+    header button{min-height:44px;padding:.35rem .6rem;color:#e1c993;background:none;border:0;text-decoration:underline;text-underline-offset:.23em}
+    h1{margin:2.1rem 0 .5rem;font:500 clamp(2rem,6vw,3.3rem)/1.14 Georgia,"Songti SC",serif}
+    p{margin:.6rem 0 1.7rem;color:#cfcbbf;max-width:56ch}
+    label{display:grid;gap:.3rem;border-top:1px solid #524f43;padding:1.05rem 0;font-weight:650}
+    label small{color:#c7c3b7;font-weight:400}
+    input{width:100%;font:inherit;color:#e1d9c7;font-size:.92rem;margin-top:.25rem}
+    ::file-selector-button{min-height:44px;margin-right:.7rem;background:#23251f;border:1px solid #80765f;color:#ece4d5;padding:.35rem .6rem;cursor:pointer}
+    button[type=submit]{min-height:48px;background:#e3c88d;color:#211c14;border:0;font-weight:650;padding:.65rem 1.2rem}
+    output{display:block;margin:1rem 0;font-weight:600}
+    output[data-state=error]{color:#ffbdaf}
+    a,summary{color:#e1c993}
+    summary{cursor:pointer;min-height:44px;padding:.5rem 0}
+    details{border-top:1px solid #524f43;margin-top:1.4rem}
+    pre{max-width:100%;overflow:auto;padding:.9rem;background:#1e201b;color:#e5e2d9;font-size:.82rem}
+    :focus-visible{outline:2px solid #f1ce80;outline-offset:4px}
+    @media(max-width:490px){button[type=submit]{width:100%}}
+  </style>
+</head>
+<body>
+<main>
+  <header><span>SSBS / 2027</span><button id="lang" type="button" lang="en">English</button></header>
+  <h1 data-text="title">离线开奖验证</h1>
+  <p data-text="intro">选择两份 JSON 文件，在这台设备上复算中奖号码。文件可以断网使用。</p>
+  <form>
+    <label><span data-text="proof">公示数据</span><small data-text="proofHint">全部奖项公示后下载的完整记录。</small><input id="proof" type="file" accept=".json,application/json" required></label>
+    <label><span data-text="freeze">冻结记录</span><small data-text="freezeHint">在指定信标轮次到达前独立保存的摘要与奖项顺序。</small><input id="commitment" type="file" accept=".json,application/json" required></label>
+    <button type="submit" data-text="verify">验证全部奖项</button>
+  </form>
+  <output aria-live="polite"></output>
+  <a id="receipt" download="ssbs-verification.json" hidden data-text="save">保存本次验证记录</a>
+  <details><summary data-text="source">查看验证算法和信标公钥</summary><pre><!-- VERIFIER_SOURCE --></pre></details>
+</main>
+<script>/* VERIFIER_BUNDLE */</script>
+<script>
+  const copy = {
+    zh: {title:"离线开奖验证",intro:"选择两份 JSON 文件，在这台设备上复算中奖号码。文件可以断网使用。",proof:"公示数据",proofHint:"全部奖项公示后下载的完整记录。",freeze:"冻结记录",freezeHint:"在指定信标轮次到达前独立保存的摘要与奖项顺序。",verify:"验证全部奖项",save:"保存本次验证记录",source:"查看验证算法和信标公钥",missing:"请选择此 JSON 文件。",badFile:"文件无法解析。请重新选择 JSON 文件。",mismatch:"验证失败。请核对冻结摘要、公示文件和信标签名。",wrongFreeze:"这里需要开奖前保存的冻结记录。请选择另一份文件。",success:n=>"全部 "+n+" 个奖项验证通过。"},
+    en: {title:"Offline draw verification",intro:"Select both JSON files to recompute the winning numbers on this device. The check works offline.",proof:"Published draw",proofHint:"The complete results downloaded after all prizes were announced.",freeze:"Archived commitment",freezeHint:"The digest and prize order you saved before the chosen beacon round.",verify:"Verify all awards",save:"Download verification record",source:"Verification source and beacon public key",missing:"Choose this JSON file.",badFile:"This file could not be read as JSON. Choose the original download.",mismatch:"Verification failed. Check the commitment, published results and beacon signature.",wrongFreeze:"Choose the commitment you saved before the draw.",success:n=>n+" awards verified."}
+  };
+  let language = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
+  let message = "", count = 0, receiptUrl = "";
+  const form = document.querySelector("form"), output = document.querySelector("output");
+  const switcher = document.getElementById("lang"), receipt = document.getElementById("receipt");
+  function render() {
+    const text = copy[language];
+    document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+    document.title = text.title + " · SSBS 2027";
+    for (const el of document.querySelectorAll("[data-text]")) el.textContent = text[el.dataset.text];
+    switcher.lang = language === "zh" ? "en" : "zh-CN";
+    switcher.textContent = language === "zh" ? "English" : "中文";
+    switcher.setAttribute("aria-label", language === "zh" ? "Switch to English" : "切换为中文");
+    for (const input of form.querySelectorAll("input")) input.setCustomValidity(input.files.length ? "" : text.missing);
+    output.textContent = message === "success" ? text.success(count) : (text[message] || "");
+    output.dataset.state = message && message !== "success" ? "error" : "";
+    receipt.hidden = message !== "success";
+  }
+  function reset() {
+    if (receiptUrl) URL.revokeObjectURL(receiptUrl);
+    receiptUrl = "";
+    receipt.removeAttribute("href");
+    message = "";
+    render();
+  }
+  switcher.onclick = () => { language = language === "zh" ? "en" : "zh"; render(); };
+  form.onchange = reset;
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    reset();
+    const proofFile = form.querySelector("#proof").files[0], frozenFile = form.querySelector("#commitment").files[0];
+    let proof, frozen;
+    try {
+      [proof, frozen] = await Promise.all([proofFile, frozenFile].map(async file => JSON.parse(await file.text())));
+    } catch { message = "badFile"; render(); return; }
+    if (proofFile !== form.querySelector("#proof").files[0] || frozenFile !== form.querySelector("#commitment").files[0]) return;
+    if (frozen?.nonce || frozen?.entries || frozen?.winners || frozen?.beacon) message = "wrongFreeze";
+    else if (NypDraw.verifyProof(proof, frozen)) {
+      count = proof.winners.length;
+      message = "success";
+      const record = {verifiedAt:new Date().toISOString(),chain:proof.chain,round:proof.round,digest:proof.digest,entries:proof.total,awards:count};
+      receiptUrl = URL.createObjectURL(new Blob([JSON.stringify(record,null,2)+"\n"],{type:"application/json"}));
+      receipt.href = receiptUrl;
+    } else message = "mismatch";
+    render();
+  };
+  render();
+</script>
+</body>
+</html>

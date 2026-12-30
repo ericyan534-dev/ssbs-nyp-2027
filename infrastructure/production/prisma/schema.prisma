@@ -1,0 +1,320 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Person {
+  id                                                       String                   @id @db.Uuid
+  username                                                 String
+  realm                                                    String
+  password_hash                                            String
+  recovery_hash                                            String?
+  role                                                     String
+  totp                                                     String?
+  last_step                                                BigInt?                  @default(-1)
+  profile                                                  Json                     @default("{}")
+  approvals                                                approvals[]
+  participant_signins                                      participant_signins[]
+  challenges                                               challenges?
+  claim_adjustments_claim_adjustments_approved_byTopeople  ClaimAdjustment[]        @relation("claim_adjustments_approved_byTopeople")
+  claim_adjustments_claim_adjustments_requested_byTopeople ClaimAdjustment[]        @relation("claim_adjustments_requested_byTopeople")
+  entries                                                  Entry[]
+  orders                                                   Order[]
+  outbox                                                   MailJob[]
+  resets                                                   resets[]
+  hosted_checkouts                                         hosted_checkouts[]
+  sessions                                                 Session[]
+  wechat_checkout_states                                   wechat_checkout_states[]
+
+  @@unique([realm, username])
+  @@map("people")
+}
+
+model Session {
+  digest        String  @id
+  user_id       String? @db.Uuid
+  expires       BigInt
+  authenticated BigInt
+  people        Person? @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([user_id], map: "sessions_by_owner")
+  @@map("sessions")
+}
+
+model Order {
+  id                     String                   @id
+  user_id                String                   @db.Uuid
+  request_key            String
+  package_id             String
+  package_name           String
+  quantity               Int
+  fen                    Int
+  entries                Int
+  profile                Json
+  provider               String
+  status                 String
+  created                BigInt
+  paid                   BigInt?
+  checkout_started       BigInt?
+  hosted_id              String?
+  hosted_checkout        hosted_checkouts? @relation(fields: [hosted_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  hosted_id              String?
+  hosted_checkout        hosted_checkouts? @relation(fields: [hosted_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  issuedEntries          Entry[]
+  people                 Person                   @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payments               payments?
+  wechat_checkout_states wechat_checkout_states[]
+
+  @@unique([user_id, request_key])
+  @@index([user_id, created(sort: Desc)], map: "orders_by_owner")
+  @@index([status, created], map: "orders_status_created")
+  @@map("orders")
+}
+
+model Entry {
+  id       Int        @id @default(dbgenerated("reserve_entry_range(1)"))
+  order_id String
+  user_id  String     @db.Uuid
+  eligible Boolean    @default(true)
+  orders   Order      @relation(fields: [order_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  people   Person     @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  slots    PrizeSlot?
+
+  @@index([user_id, id], map: "entries_by_owner")
+  @@index([order_id, id], map: "entries_by_order")
+  @@map("entries")
+}
+
+model PrizeSlot {
+  id                String            @id
+  seq               Int               @unique
+  title             String
+  tier              String
+  mode              String
+  instructions      String            @default("")
+  winner            Int?              @unique
+  revealed          BigInt?
+  call_until        BigInt?
+  claim_key         String?           @unique
+  redeemed          BigInt?
+  photo             String?
+  value_fen         Int?
+  sponsor           String?
+  stock             Int               @default(1)
+  claim_adjustments ClaimAdjustment[]
+  entries           Entry?            @relation(fields: [winner], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("slots")
+}
+
+model MailJob {
+  id                  BigInt  @id @default(autoincrement())
+  job_key             String  @unique
+  recipient           String
+  subject             String
+  body                String
+  html_body           String?
+  attempts            Int     @default(0)
+  due                 BigInt
+  delivered           BigInt?
+  failure             String?
+  provider_request_id String?
+  owner_id            String? @db.Uuid
+  template_kind       String?
+  credential_digest   String?
+  stopped_at          BigInt?
+  stop_reason         String?
+  people              Person? @relation(fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([owner_id, id], map: "mail_by_owner")
+  @@map("outbox")
+}
+
+model MailTemplate {
+  kind     String @id
+  subject  String
+  body     String
+  revision Int    @default(1)
+
+  @@map("mail_templates")
+}
+
+model MailSuppression {
+  address String @id
+  reason  String
+  created BigInt
+
+  @@map("mail_suppressions")
+}
+
+model ClaimAdjustment {
+  id                                            String    @id @db.Uuid
+  slot                                          String
+  kind                                          String
+  reason                                        String
+  delta                                         Int
+  status                                        String
+  requested_by                                  String    @db.Uuid
+  approved_by                                   String?   @db.Uuid
+  created                                       BigInt
+  approved                                      BigInt?
+  people_claim_adjustments_approved_byTopeople  Person?   @relation("claim_adjustments_approved_byTopeople", fields: [approved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  people_claim_adjustments_requested_byTopeople Person    @relation("claim_adjustments_requested_byTopeople", fields: [requested_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  slots                                         PrizeSlot @relation(fields: [slot], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([slot, created], map: "claim_adjustments_slot")
+  @@map("claim_adjustments")
+}
+
+model approvals {
+  action      String @id
+  actor       String @db.Uuid
+  fingerprint String
+  round       BigInt?
+  expires     BigInt
+  people      Person @relation(fields: [actor], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model assets {
+  digest   String @id
+  metadata Json
+}
+
+model audit {
+  id     BigInt @id @default(autoincrement())
+  at     BigInt
+  actor  String
+  action String
+  detail Json
+
+  @@index([action, at], map: "audit_action_time")
+}
+
+model challenges {
+  user_id  String @id @db.Uuid
+  email    String
+  digest   String
+  expires  BigInt
+  attempts Int    @default(0)
+  people   Person @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model event {
+  prize_stage       Int     @default(0)
+  prize_category_zh String?
+  prize_category_en String?
+  id               Int     @id
+  phase            String  @default("DRAFT")
+  cutoff           BigInt?
+  starts           BigInt?
+  draw             Json?
+  policy           Json?
+  reveal_authority String  @default("central")
+}
+
+model event_counters {
+  key   String @id
+  value BigInt @default(0)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model packages {
+  id        String  @id
+  name      String
+  fen       Int
+  entries   Int
+  active    Boolean @default(true)
+  starts_at BigInt?
+  ends_at   BigInt?
+}
+
+model hosted_checkouts {
+  id          String @id
+  user_id     String @db.Uuid
+  request_key String
+  profile     Json
+  created     BigInt
+  user        Person @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  orders      Order[]
+
+  orders      Order[]
+
+  @@unique([user_id, request_key])
+}
+
+model merchant_entries {
+  serial      BigInt @id
+  reference   String?
+  trade_state String
+  outcome     String
+  txn         String
+  wallet      String
+  fen         BigInt?
+}
+
+model payments {
+  wallet   String?
+  provider String
+  txn      String
+  order_id String? @unique
+  fen      Int
+  orders   Order?  @relation(fields: [order_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([provider, txn])
+}
+
+model rate_limits {
+  key     String @id
+  count   Int
+  expires BigInt
+}
+
+model resets {
+  digest  String  @id
+  user_id String? @db.Uuid
+  expires BigInt
+  people  Person? @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model venue_journal {
+  seq    BigInt @id
+  id     String @unique
+  at     BigInt
+  actor  String
+  type   String
+  detail Json
+
+  @@index([type, at], map: "journal_type_time")
+}
+
+model wechat_checkout_states {
+  digest   String @id
+  user_id  String @db.Uuid
+  order_id String
+  expires  BigInt
+  orders   Order  @relation(fields: [order_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  people   Person @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([expires], map: "wechat_checkout_states_expiry")
+}
+
+
+
+
+model participant_signins {
+  id       String  @id @db.Uuid
+  email    String  @unique
+  user_id  String? @db.Uuid
+  digest   String
+  expires  BigInt
+  attempts Int     @default(0)
+  owner    Person? @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([expires], map: "participant_signins_expires")
+}

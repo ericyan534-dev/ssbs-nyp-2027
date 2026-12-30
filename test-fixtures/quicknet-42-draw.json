@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "source": "https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/42",
+  "nonce": "babababababababababababababababababababababababababababababababa",
+  "beacon": {
+    "round": 42,
+    "randomness": "8ada64bae5c6c0f5540a6a13af56e663240edfbd2c76ac6a8f27671eb7259ce3",
+    "signature": "95a9f9f5b231b7714de1553105d8ffdf3dcda24cfdb1e689319bccf79a9c8ce430a91b811fbfaf763900bc998b5d686a"
+  },
+  "range": [
+    1,
+    10000
+  ],
+  "slots": 300,
+  "digest": "8344e48becce3f24353009e8df290c0ad03c4f8ebca1f2f51f02c54148c7ea43",
+  "winnerHash": "b2bcb10f77852723cffef24ede09b8df97cad7678c68b14ffba70373b64b4743",
+  "firstFive": [
+    "00003889",
+    "00009805",
+    "00005795",
+    "00008772",
+    "00001148"
+  ],
+  "lastWinner": "00002120"
+}

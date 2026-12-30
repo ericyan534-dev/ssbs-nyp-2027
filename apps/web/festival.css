@@ -1,0 +1,35 @@
+header.festival-head {
+  --mast-ink:#f8f0dd;
+  box-sizing:border-box; display:block; position:relative; isolation:isolate;
+  width:100%; max-width:none; margin:0; padding:0 max(4vw,calc((100% - 1220px)/2));
+  background:#28221e;color:var(--mast-ink);border:0;border-bottom:1px solid #8c775b;
+  font:500 18px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+}
+.festival-head .fh-row {display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center;min-height:82px}
+.festival-head .fh-brand {display:inline-flex;align-items:center;justify-self:start;gap:12px;min-height:48px;white-space:nowrap;font:650 21px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.045em}
+.festival-head .fh-brand img{display:block;width:40px;height:40px;flex:none}
+.festival-head .fh-brand,.festival-head nav a,.festival-head .fh-tools a {text-decoration:none;color:var(--mast-ink)}
+.festival-head nav {display:flex;align-items:center;gap:clamp(22px,3vw,48px)}
+.festival-head nav a{box-sizing:border-box;display:inline-flex;min-height:48px;min-width:48px;justify-content:center;align-items:center;border-bottom:2px solid transparent;font:inherit}
+.festival-head nav a:hover,.festival-head nav a[aria-current]{border-bottom-color:#efc285}
+.festival-head .fh-tools{justify-self:end;display:flex;align-items:center;gap:12px}
+header.festival-head .fh-tools :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;margin:0;padding:0 8px;color:var(--mast-ink);background:transparent;border:0;border-radius:0;font:500 17px/1.25 -apple-system,BlinkMacSystemFont,sans-serif}
+.festival-head .fh-tools .language-full{display:inline}.festival-head .fh-tools .language-short{display:none}
+.festival-head :focus-visible{outline:2px solid #ffce8f;outline-offset:-2px}
+.festival-head .fh-section{font-size:18px;font-weight:650}
+.festival-head .staff-identity{color:inherit;max-width:15em}
+@media(max-width:740px){
+ header.festival-head{padding-inline:16px}
+ .festival-head .fh-row{min-height:60px;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
+ .festival-head .fh-brand{font-size:19px;gap:9px}.festival-head .fh-brand img{width:32px;height:32px}
+ .festival-head .fh-tools{grid-row:1;grid-column:2}
+ .festival-head nav{grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+ .festival-head nav a{min-height:46px;font-size:16px}
+ .festival-head .fh-brand,.festival-head .fh-tools{margin-block:5px}
+ .festival-head .fh-section{grid-row:2;grid-column:1/-1;display:flex;min-height:46px;align-items:center;border-top:1px solid #594c41;font-size:16px}
+ .festival-head .staff-name{max-width:66px;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+ .festival-head .fh-tools{gap:2px}
+}
+.control-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px;padding:4px max(4vw,calc((100% - 1220px)/2));border-bottom:1px solid #897453}
+.control-actions a{display:inline-flex;align-items:center;min-height:44px}
+.festival-head .fh-tools svg{width:21px;height:21px}

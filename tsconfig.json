@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "@nyp/i18n",
+    "paths": { "@nyp/i18n/*": ["./packages/i18n/*"] },
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strictNullChecks": true,
+    "noImplicitAny": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "react"]
+  },
+  "include": [
+    "apps",
+    "packages",
+    "vite.config.ts",
+    "tests",
+    "scripts",
+    "infrastructure"
+  ]
+}

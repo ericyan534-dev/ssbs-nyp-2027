@@ -1,0 +1,20 @@
+venue.ssbs.app {
+ tls "{$VENUE_FULLCHAIN:/etc/nyp/venue-tls/current/fullchain.pem}" "{$VENUE_PRIVATE_KEY:/etc/nyp/venue-tls/current/privkey.pem}"
+ encode gzip
+ @privileged path /control /control/* /live/v1/admin /live/v1/admin/* /live/v1/displayed /live/v1/telemetry
+ @staff_lan {
+  path /control /control/* /live/v1/admin /live/v1/admin/* /live/v1/displayed /live/v1/telemetry
+  remote_ip {$OPERATOR_SUBNET}
+ }
+ handle @staff_lan {
+  reverse_proxy {$VENUE_UPSTREAM:127.0.0.1:3001}
+ }
+ handle @privileged {
+  respond 403
+ }
+ handle {
+  reverse_proxy {$VENUE_UPSTREAM:127.0.0.1:3001} {
+   flush_interval -1
+  }
+ }
+}

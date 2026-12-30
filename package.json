@@ -1,0 +1,65 @@
+{
+  "name": "ssbs-nyp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "npm run build && npm start",
+    "build": "vite build && node scripts/build-entrance.mjs && node scripts/offline-verifier.mjs",
+    "start": "node --experimental-strip-types apps/api/start.ts",
+    "venue": "node --experimental-strip-types apps/venue-node/start.ts",
+    "worker": "node --experimental-strip-types apps/worker/start.ts",
+    "pretest": "node scripts/offline-verifier.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "staff": "node --experimental-strip-types apps/api/provision.ts",
+    "check": "tsc --noEmit",
+    "verify": "node --experimental-strip-types scripts/verify-draw.ts",
+    "rehearse:outage": "node --experimental-strip-types scripts/outage-rehearsal.ts",
+    "test:browser": "node --experimental-strip-types scripts/browser-check.ts",
+    "rehearse:network": "node --experimental-strip-types scripts/venue-socket-rehearsal.ts",
+    "demo": "npm run build && node --experimental-strip-types scripts/demo.ts --open",
+    "contracts": "node scripts/contracts.mjs",
+    "rehearse:draw-offline": "node scripts/rehearse-offline-draw.mjs",
+    "rehearse:draw": "node --experimental-strip-types scripts/rehearse-live-draw.ts",
+    "rehearse:audience": "node --experimental-strip-types scripts/rehearse-audience-lock.ts",
+    "rehearse:commerce": "node --experimental-strip-types scripts/rehearse-commerce.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.3.16",
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.0",
+    "fastify": "5.12.8",
+    "jsqr": "1.4.0",
+    "pg": "8.23.1",
+    "qrcode": "https://registry.npmjs.org/qrcode/-/qrcode-1.5.4.tgz",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "saxes": "6.0.0",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "openapi-typescript": "7.10.1",
+    "playwright": "1.65.0",
+    "postcss": "8.5.32",
+    "typescript": "5.9.3",
+    "vite": "8.3.6"
+  },
+  "overrides": {
+    "rolldown": "1.2.16",
+    "postcss": "8.5.32",
+    "dijkstrajs": "https://registry.npmjs.org/dijkstrajs/-/dijkstrajs-1.0.3.tgz",
+    "pngjs": "https://registry.npmjs.org/pngjs/-/pngjs-5.0.0.tgz",
+    "decamelize": "https://registry.npmjs.org/decamelize/-/decamelize-1.2.0.tgz",
+    "require-main-filename": "https://registry.npmjs.org/require-main-filename/-/require-main-filename-2.0.0.tgz",
+    "set-blocking": "https://registry.npmjs.org/set-blocking/-/set-blocking-2.0.0.tgz",
+    "which-module": "https://registry.npmjs.org/which-module/-/which-module-2.0.1.tgz",
+    "p-try": "https://registry.npmjs.org/p-try/-/p-try-2.2.0.tgz"
+  }
+}

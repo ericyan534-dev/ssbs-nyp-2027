@@ -1,0 +1,11 @@
+[Unit]
+Description=Check WAL archiving and back up the SSBS event database
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ssbs-nyp
+ExecStart=/usr/bin/docker compose exec -T -u postgres postgres pgbackrest --stanza=nyp check
+ExecStart=/usr/bin/docker compose exec -T -u postgres postgres pgbackrest --stanza=nyp --type=full backup
+ExecStart=/usr/bin/docker compose exec -T -u postgres postgres pgbackrest --stanza=nyp info

@@ -1,0 +1,7 @@
+.git
+.data
+.runtime-secrets
+.env*
+**/node_modules
+dist
+test-results

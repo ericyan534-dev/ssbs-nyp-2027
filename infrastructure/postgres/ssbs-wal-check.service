@@ -1,0 +1,9 @@
+[Unit]
+Description=Verify SSBS PostgreSQL WAL reaches the encrypted archive
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ssbs-nyp
+ExecStart=/usr/bin/docker compose exec -T -u postgres postgres pgbackrest --stanza=nyp check

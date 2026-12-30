@@ -1,0 +1,57 @@
+{
+  "map": "campus-demo.svg",
+  "source": "Original fictional rehearsal plan; demonstration use only.",
+  "imagePixels": {
+    "width": 800,
+    "height": 450
+  },
+  "axes": "Origin is the top-left of the complete, uncropped plan. X increases rightward and Y increases downward.",
+  "round": {
+    "x": 0.54,
+    "y": 0.22,
+    "width": 240,
+    "height": 135
+  },
+  "checks": [
+    {
+      "pixel": [
+        432,
+        99
+      ],
+      "distanceMetres": 0.0,
+      "score": 5000
+    },
+    {
+      "pixel": [
+        432,
+        114
+      ],
+      "distanceMetres": 4.5,
+      "score": 5000
+    },
+    {
+      "pixel": [
+        232,
+        99
+      ],
+      "distanceMetres": 60.0,
+      "score": 2746
+    },
+    {
+      "pixel": [
+        0,
+        0
+      ],
+      "distanceMetres": 132.95958,
+      "score": 1240
+    },
+    {
+      "pixel": [
+        800,
+        450
+      ],
+      "distanceMetres": 152.56556,
+      "score": 1002
+    }
+  ]
+}

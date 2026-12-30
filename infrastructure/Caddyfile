@@ -1,0 +1,95 @@
+(venue_proxy) {
+ reverse_proxy {$EDGE_UPSTREAM} {
+  flush_interval -1
+ }
+}
+
+(venue_errors) {
+ handle_errors 502 503 504 {
+  @offline path /live/v1/* /media/* /health
+  handle @offline {
+   header Content-Type application/json
+   header Cache-Control no-store
+   header Retry-After 5
+   respond `{"error":"现场节点暂时离线，请稍后重试。"}` 503
+  }
+  respond "{err.status_text}" {err.status_code}
+ }
+}
+
+ssbs.app {
+ encode zstd gzip
+ @control path /control /control/*
+ handle @control {
+  respond 403
+ }
+ @live path /live/v1/state /live/v1/events
+ handle @live {
+  import venue_proxy
+ }
+ handle {
+  reverse_proxy api:3000
+ }
+ import venue_errors
+}
+
+admin.ssbs.app {
+ encode zstd gzip
+ @control path /control /control/*
+ handle @control {
+  respond 403
+ }
+ handle {
+  reverse_proxy api:3000
+ }
+}
+
+api.ssbs.app {
+ encode zstd gzip
+ @api path /health /api/* /media/*
+ handle @api {
+  reverse_proxy api:3000
+ }
+ redir / /health 302
+ respond 404
+}
+
+stage.ssbs.app {
+ @snapshot {
+  method GET HEAD
+  path /live/v1/state /live/v1/events /live/v1/media /media/*
+ }
+ handle @snapshot {
+  import venue_proxy
+ }
+ @static {
+  method GET HEAD
+  path / /stage /api/v1/config /assets/* /programme/* /fonts/* /mark.svg /icon-*.png /sw.js /app.webmanifest /app.en.webmanifest /verify-offline.html
+ }
+ handle @static {
+  reverse_proxy api:3000
+ }
+ respond 404
+ import venue_errors
+}
+
+venue.ssbs.app {
+ @privileged path /control /control/* /live/v1/admin /live/v1/admin/* /live/v1/telemetry /live/v1/displayed
+ handle @privileged {
+  respond 403
+ }
+ @audience path /live/v1/join /live/v1/me /live/v1/state /live/v1/events /live/v1/media /live/v1/round/*/submit /media/* /health
+ handle @audience {
+  import venue_proxy
+ }
+ # Keep audience navigation and the projector's offline slate available during a WAN outage.
+ @shell {
+  method GET HEAD
+  path / /live /live/geo /live/poll /live/ai /live/wrapped /live/danmu /stage /api/v1/config /assets/* /programme/* /fonts/* /mark.svg /icon-*.png /sw.js /app.webmanifest /app.en.webmanifest /verify-offline.html
+ }
+ handle @shell {
+  reverse_proxy api:3000
+ }
+ respond 404
+ import venue_errors
+}

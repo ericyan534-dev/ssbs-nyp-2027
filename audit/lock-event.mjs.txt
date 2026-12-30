@@ -1,0 +1,10 @@
+import {database} from './apps/api/db.ts';
+import {currentRound} from './packages/lottery-verifier/index.ts';
+import {freezePool} from './apps/api/freeze-pool.ts';
+const db=await database(process.env.DATABASE_URL);
+try {
+  if(!process.env.SHOW_PACK_KEY||!process.env.BRIDGE_TOKEN)throw Error("Venue unavailable");
+  const frozen=await freezePool(db,"operations:owner-directed-freeze",currentRound(Date.now())+40,
+   {cutoff:1798519837875,sha256:"4b0ee67f824dc84fb91ff554bd65a967a6cdbc22ebbfc9f10559a4a79ffebaef",tickets:2132,buyers:196});
+  console.log(JSON.stringify(frozen));
+} finally {await db.close()}

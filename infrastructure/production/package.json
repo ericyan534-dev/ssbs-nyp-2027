@@ -1,0 +1,15 @@
+{
+  "name": "nyp-production-services",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "@sentry/node": "10.78.0",
+    "bullmq": "5.81.6",
+    "prisma": "6.19.3"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.2",
+    "effect": "3.22.5"
+  }
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<rect width="800" height="450" fill="#242b27"/>
+<g stroke="#a28e67" fill="#3c4338" stroke-width="4">
+<path d="M38 35h200v130H38z M38 260h200v145H38z M315 45h230v115H315z M585 45h170v115H585z M340 281h365v114H340z"/>
+<ellipse cx="520" cy="218" rx="110" ry="45"/>
+</g>
+<g fill="#e2d2aa" font-family="sans-serif" font-size="19" text-anchor="middle">
+<text x="138" y="103">FOYER</text>
+<text x="138" y="337">STUDIO</text>
+<text x="430" y="106">THEATRE</text>
+<text x="670" y="106">LIBRARY</text>
+<text x="520" y="224">COURT</text>
+<text x="523" y="342">GALLERY</text>
+</g>
+</svg>
