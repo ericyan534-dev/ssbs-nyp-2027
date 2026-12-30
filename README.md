@@ -1,6 +1,6 @@
 # SSBS New Year Party 2027 · Draw replay
 
-[All 360 winning tickets](audit/winners.csv) · [Frozen record](audit/frozen.json) · [Replay evidence](audit/proof.json) · [Production algorithm](packages/lottery-verifier/index.ts) · [中文说明](README.zh.md)
+[350 smaller awards](audit/small-awards.md) · [All 360 winning tickets](audit/winners.csv) · [Frozen record](audit/frozen.json) · [Replay evidence](audit/proof.json) · [Production algorithm](packages/lottery-verifier/index.ts) · [中文说明](README.zh.md)
 
 The December 29 draw used **2,132 eligible tickets**. Six Special Awards and four Grand Awards shared a limit of **one win per buyer account**. A separate replay awarded another 350 tickets.
 

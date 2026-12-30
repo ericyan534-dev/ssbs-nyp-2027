@@ -1,6 +1,6 @@
 # SSBS 2027 新年晚会抽奖复核
 
-[全部 360 个中奖号码](audit/winners.csv) · [冻结记录](audit/frozen.json) · [核验数据](audit/proof.json) · [完整算法与复现条件](README.md)
+[350 个小奖号码](audit/small-awards.md) · [全部 360 个中奖号码](audit/winners.csv) · [冻结记录](audit/frozen.json) · [核验数据](audit/proof.json) · [完整算法与复现条件](README.md)
 
 下载并解压仓库，在根目录运行以下命令。Python 3.9 及以上版本即可离线复算。
 
